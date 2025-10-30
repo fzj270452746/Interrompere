@@ -28,34 +28,34 @@ struct KonfigurasiPandanganKeriping {
     
     static let lalai = KonfigurasiPandanganKeriping(
         warnaLatar: Warna.latarKeriping,
-        sudutBulat: 8,
+        sudutBulat: 12,
         bayang: KonfigurasiLapisan.KonfigBayang(
-            warna: .black,
-            kelegapan: 0.2,
-            jejari: 4,
-            anjakan: CGSize(width: 0, height: 2)
+            warna: UIColor(red: 0.1, green: 0.1, blue: 0.3, alpha: 1.0),
+            kelegapan: 0.4,
+            jejari: 8,
+            anjakan: CGSize(width: 0, height: 4)
         ),
         sempadan: KonfigurasiLapisan.KonfigSempadan(
-            lebar: 1,
-            warna: UIColor(white: 0.8, alpha: 1.0)
+            lebar: 2,
+            warna: UIColor(white: 0.9, alpha: 0.6)
         ),
-        padding: UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
+        padding: UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
     )
     
     static let disorot = KonfigurasiPandanganKeriping(
         warnaLatar: Warna.warnaPadanan,
-        sudutBulat: 8,
+        sudutBulat: 12,
         bayang: KonfigurasiLapisan.KonfigBayang(
-            warna: Warna.teksEmas,
-            kelegapan: 0.6,
-            jejari: 8,
+            warna: Warna.neonEmasGlow,
+            kelegapan: 1.0,
+            jejari: 20,
             anjakan: CGSize(width: 0, height: 0)
         ),
         sempadan: KonfigurasiLapisan.KonfigSempadan(
             lebar: 3,
             warna: Warna.teksEmas
         ),
-        padding: UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
+        padding: UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
     )
 }
 
@@ -63,28 +63,63 @@ struct KonfigurasiPandanganKeriping {
 
 class PengurusAnimasiKeriping {
     func putarPandangan(_ view: UIView, selesai: @escaping () -> Void) {
+        // Enhanced 3D flip animation with perspective
+        var transform = CATransform3DIdentity
+        transform.m34 = -1.0 / 1000.0
+        
         let animasi = CABasicAnimation(keyPath: "transform.rotation.y")
         animasi.fromValue = 0
         animasi.toValue = Double.pi * 2
-        animasi.duration = 0.5
+        animasi.duration = 0.6
         animasi.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        
+        // Add scale animation for more dramatic effect
+        let animasiSkala = CABasicAnimation(keyPath: "transform.scale")
+        animasiSkala.fromValue = 1.0
+        animasiSkala.toValue = 0.9
+        animasiSkala.duration = 0.3
+        animasiSkala.autoreverses = true
+        animasiSkala.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        
+        // Add glow pulse during rotation
+        let animasiGlow = CABasicAnimation(keyPath: "shadowRadius")
+        animasiGlow.fromValue = 8
+        animasiGlow.toValue = 15
+        animasiGlow.duration = 0.6
+        animasiGlow.autoreverses = true
+        animasiGlow.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        
+        view.layer.transform = transform
         
         CATransaction.begin()
         CATransaction.setCompletionBlock(selesai)
         view.layer.add(animasi, forKey: "animasiPutaran")
+        view.layer.add(animasiSkala, forKey: "animasiSkala")
+        view.layer.add(animasiGlow, forKey: "animasiGlow")
         CATransaction.commit()
     }
     
     func ubahStatus(_ view: UIView, konfigurasi: KonfigurasiPandanganKeriping, skala: CGFloat = 1.0, selesai: (() -> Void)? = nil) {
         UIView.animate(
-            withDuration: 0.3,
+            withDuration: 0.4,
             delay: 0,
-            usingSpringWithDamping: 0.7,
-            initialSpringVelocity: 0.5,
-            options: .curveEaseInOut,
+            usingSpringWithDamping: 0.6,
+            initialSpringVelocity: 0.8,
+            options: [.curveEaseInOut, .allowUserInteraction],
             animations: {
                 view.backgroundColor = konfigurasi.warnaLatar
-                view.transform = CGAffineTransform(scaleX: skala, y: skala)
+                
+                // Enhanced 3D transform with perspective
+                var transform = CATransform3DIdentity
+                transform.m34 = -1.0 / 800.0
+                if skala > 1.0 {
+                    transform = CATransform3DScale(transform, skala, skala, 1.0)
+                    transform = CATransform3DRotate(transform, 0.05, 1, 0, 0)
+                } else {
+                    transform = CATransform3DScale(transform, skala, skala, 1.0)
+                }
+                view.layer.transform = transform
+                
                 view.layer.borderWidth = konfigurasi.sempadan.lebar
                 view.layer.borderColor = konfigurasi.sempadan.warna.cgColor
                 view.layer.shadowColor = konfigurasi.bayang.warna.cgColor
@@ -93,6 +128,32 @@ class PengurusAnimasiKeriping {
             },
             completion: { _ in selesai?() }
         )
+    }
+    
+    func mulakanAnimasiNeonGlow(pada view: UIView) {
+        // Pulsing neon glow animation
+        let animasiOpacity = CABasicAnimation(keyPath: "shadowOpacity")
+        animasiOpacity.fromValue = 0.6
+        animasiOpacity.toValue = 1.0
+        animasiOpacity.duration = 1.5
+        animasiOpacity.autoreverses = true
+        animasiOpacity.repeatCount = .greatestFiniteMagnitude
+        animasiOpacity.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        view.layer.add(animasiOpacity, forKey: "neonGlowOpacity")
+        
+        let animasiRadius = CABasicAnimation(keyPath: "shadowRadius")
+        animasiRadius.fromValue = 15
+        animasiRadius.toValue = 25
+        animasiRadius.duration = 1.5
+        animasiRadius.autoreverses = true
+        animasiRadius.repeatCount = .greatestFiniteMagnitude
+        animasiRadius.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        view.layer.add(animasiRadius, forKey: "neonGlowRadius")
+    }
+    
+    func hentikanAnimasiNeonGlow(pada view: UIView) {
+        view.layer.removeAnimation(forKey: "neonGlowOpacity")
+        view.layer.removeAnimation(forKey: "neonGlowRadius")
     }
 }
 
@@ -165,6 +226,24 @@ class PandanganKeripingMahjong: UIView {
         bekasKandungan.layer.masksToBounds = false
         bekasKandungan.layer.borderWidth = konfigurasi.sempadan.lebar
         bekasKandungan.layer.borderColor = konfigurasi.sempadan.warna.cgColor
+        
+        // Add subtle gradient overlay for 3D depth effect
+        let gradientLayer = CAGradientLayer()
+        gradientLayer.frame = bounds
+        gradientLayer.cornerRadius = konfigurasi.sudutBulat
+        gradientLayer.colors = [
+            UIColor.white.withAlphaComponent(0.1).cgColor,
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.1).cgColor
+        ]
+        gradientLayer.locations = [0, 0.5, 1.0]
+        gradientLayer.startPoint = CGPoint(x: 0, y: 0)
+        gradientLayer.endPoint = CGPoint(x: 1, y: 1)
+        gradientLayer.name = "gradientOverlay"
+        
+        // Remove existing gradient if any
+        bekasKandungan.layer.sublayers?.forEach { if $0.name == "gradientOverlay" { $0.removeFromSuperlayer() } }
+        bekasKandungan.layer.insertSublayer(gradientLayer, at: 0)
     }
     
     func tetapkanKeriping(_ keripingBaru: KeripingMahjong) {
@@ -185,13 +264,40 @@ class PandanganKeripingMahjong: UIView {
     func sorot() {
         guard status != .animasi else { return }
         status = .disorot
-        pengurusAnimasi.ubahStatus(bekasKandungan, konfigurasi: .disorot, skala: 1.1)
+        pengurusAnimasi.ubahStatus(bekasKandungan, konfigurasi: .disorot, skala: 1.15)
+        pengurusAnimasi.mulakanAnimasiNeonGlow(pada: bekasKandungan)
+        
+        // Add subtle bounce effect
+        UIView.animate(withDuration: 0.2, animations: {
+            self.bekasKandungan.transform = CGAffineTransform(scaleX: 1.05, y: 1.05)
+        }) { _ in
+            UIView.animate(withDuration: 0.1) {
+                self.bekasKandungan.transform = .identity
+            }
+        }
     }
     
     func nyahSorot() {
         guard status == .disorot else { return }
         status = .biasa
+        pengurusAnimasi.hentikanAnimasiNeonGlow(pada: bekasKandungan)
+        
+        // Reset 3D transform
+        var transform = CATransform3DIdentity
+        transform.m34 = -1.0 / 800.0
+        bekasKandungan.layer.transform = transform
+        
         pengurusAnimasi.ubahStatus(bekasKandungan, konfigurasi: .lalai, skala: 1.0)
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        
+        // Update gradient overlay frame
+        if let gradientLayer = bekasKandungan.layer.sublayers?.first(where: { $0.name == "gradientOverlay" }) as? CAGradientLayer {
+            gradientLayer.frame = bekasKandungan.bounds
+            gradientLayer.cornerRadius = bekasKandungan.layer.cornerRadius
+        }
     }
     
     func animasiKelipPadanan(completion: @escaping () -> Void) {

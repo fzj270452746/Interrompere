@@ -135,25 +135,58 @@ class DialogTersuai: UIView {
     }
     
     private func sediakanBekas() {
-        bekasKandungan.backgroundColor = Warna.latarKeriping
+        // Glassmorphism effect - frosted glass background
+        bekasKandungan.backgroundColor = Warna.kacaLatar
         bekasKandungan.layer.cornerRadius = konfigurasi.sudutBulat
         bekasKandungan.layer.masksToBounds = false
-        bekasKandungan.layer.shadowColor = UIColor.black.cgColor
-        bekasKandungan.layer.shadowOpacity = 0.5
-        bekasKandungan.layer.shadowRadius = 20
+        
+        // Add blur effect (simulated with multiple layers)
+        let blurLayer = CALayer()
+        blurLayer.frame = CGRect(x: 0, y: 0, width: konfigurasi.lebarDialog, height: 300)
+        blurLayer.backgroundColor = Warna.kacaBlur.cgColor
+        blurLayer.cornerRadius = konfigurasi.sudutBulat
+        bekasKandungan.layer.insertSublayer(blurLayer, at: 0)
+        
+        // Enhanced shadow with neon glow
+        bekasKandungan.layer.shadowColor = Warna.neonEmasGlow.cgColor
+        bekasKandungan.layer.shadowOpacity = 0.6
+        bekasKandungan.layer.shadowRadius = 25
         bekasKandungan.layer.shadowOffset = CGSize(width: 0, height: 10)
+        
+        // Add border with glow
+        bekasKandungan.layer.borderWidth = 2
+        bekasKandungan.layer.borderColor = Warna.kacaSempadan.cgColor
+        
+        // Add subtle gradient overlay for depth
+        let gradientLayer = CAGradientLayer()
+        gradientLayer.colors = [
+            Warna.kacaLatar.cgColor,
+            Warna.kacaLatarGelap.cgColor
+        ]
+        gradientLayer.cornerRadius = konfigurasi.sudutBulat
+        gradientLayer.frame = CGRect(x: 0, y: 0, width: konfigurasi.lebarDialog, height: 300)
+        gradientLayer.opacity = 0.5
+        bekasKandungan.layer.insertSublayer(gradientLayer, at: 1)
+        
         addSubview(bekasKandungan)
     }
     
     private func sediakanLabel() {
-        labelTajuk.font = Fon.tebal(saiz: 28)
-        labelTajuk.textColor = Warna.teksKedua
+        labelTajuk.font = Fon.tebal(saiz: 30)
+        labelTajuk.textColor = Warna.teksNeon
         labelTajuk.textAlignment = .center
         labelTajuk.numberOfLines = 0
+        
+        // Add text shadow for neon effect
+        labelTajuk.layer.shadowColor = Warna.neonEmasGlow.cgColor
+        labelTajuk.layer.shadowOpacity = 0.8
+        labelTajuk.layer.shadowRadius = 5
+        labelTajuk.layer.shadowOffset = CGSize(width: 0, height: 0)
+        
         bekasKandungan.addSubview(labelTajuk)
         
         labelMesej.font = Fon.biasa(saiz: 18)
-        labelMesej.textColor = Warna.teksKedua
+        labelMesej.textColor = Warna.teksUtama
         labelMesej.textAlignment = .center
         labelMesej.numberOfLines = 0
         bekasKandungan.addSubview(labelMesej)

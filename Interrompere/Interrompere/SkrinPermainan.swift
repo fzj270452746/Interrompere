@@ -27,6 +27,7 @@ class SkrinPermainan: UIViewController {
     
     private let bekasGrid = UIView()
     private var pandanganKeriping: [[PandanganKeripingMahjong]] = []
+    private var gradientLatar: CAGradientLayer?
     
     private let butangPutar = ButangTersuai(tajuk: "Rotate", jenis: .utama)
     private let butangKeluar = ButangTersuai(tajuk: "Exit", jenis: .kecil)
@@ -66,13 +67,56 @@ class SkrinPermainan: UIViewController {
         pemasa?.invalidate()
     }
     
-    private func sediakanPandangan() {
-        view.backgroundColor = Warna.latarUtama
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Update gradient frame when view layout changes
+        if let gradient = gradientLatar {
+            gradient.frame = view.bounds
+        }
         
-        // Setup bekas atas (top container)
-        bekasAtas.backgroundColor = Warna.latarKedua
-        bekasAtas.tetapkanSudutBulat(15)
-        bekasAtas.tambahBayang(warna: .black, opacity: 0.3, radius: 8)
+        // Update grid gradient overlay frame
+        if let gridGradientOverlay = bekasGrid.layer.sublayers?.first(where: { $0.name == "gridGradientOverlay" }) as? CAGradientLayer {
+            gridGradientOverlay.frame = bekasGrid.bounds
+        }
+        
+        // Update top container gradient overlay frame
+        if let topGradientOverlay = bekasAtas.layer.sublayers?.first(where: { $0.name == "topGradientOverlay" }) as? CAGradientLayer {
+            topGradientOverlay.frame = bekasAtas.bounds
+        }
+    }
+    
+    private func sediakanPandangan() {
+        // Setup animated gradient background
+        let gradient = Warna.ciptaGradientAnimasi(untuk: view.bounds.size, arah: .menegak)
+        view.layer.insertSublayer(gradient, at: 0)
+        gradientLatar = gradient
+        
+        // Setup bekas atas (top container) with glassmorphism effect
+        bekasAtas.backgroundColor = Warna.kacaLatar
+        bekasAtas.layer.cornerRadius = 20
+        bekasAtas.layer.masksToBounds = false
+        
+        // Add glass border
+        bekasAtas.layer.borderWidth = 2
+        bekasAtas.layer.borderColor = Warna.kacaSempadan.cgColor
+        
+        // Enhanced shadow with neon glow
+        bekasAtas.layer.shadowColor = Warna.neonEmasGlow.cgColor
+        bekasAtas.layer.shadowOpacity = 0.6
+        bekasAtas.layer.shadowRadius = 20
+        bekasAtas.layer.shadowOffset = CGSize(width: 0, height: 8)
+        
+        // Add subtle gradient overlay
+        let gradientOverlay = CAGradientLayer()
+        gradientOverlay.colors = [
+            Warna.kacaLatar.cgColor,
+            Warna.kacaLatarGelap.cgColor
+        ]
+        gradientOverlay.cornerRadius = 20
+        gradientOverlay.opacity = 0.5
+        gradientOverlay.name = "topGradientOverlay"
+        bekasAtas.layer.insertSublayer(gradientOverlay, at: 0)
+        
         view.addSubview(bekasAtas)
         
         // Setup label info
@@ -85,9 +129,16 @@ class SkrinPermainan: UIViewController {
             bekasAtas.addSubview(labelInfoAras)
             
             labelSasaran.text = "Target: \(aras.sasaranSkor)"
-            labelSasaran.font = Fon.sederhana(saiz: 18)
-            labelSasaran.textColor = Warna.teksEmas
+            labelSasaran.font = Fon.sederhana(saiz: 20)
+            labelSasaran.textColor = Warna.teksNeon
             labelSasaran.textAlignment = .center
+            
+            // Add subtle glow to target label
+            labelSasaran.layer.shadowColor = Warna.neonEmasGlow.cgColor
+            labelSasaran.layer.shadowOpacity = 0.6
+            labelSasaran.layer.shadowRadius = 5
+            labelSasaran.layer.shadowOffset = CGSize(width: 0, height: 0)
+            
             bekasAtas.addSubview(labelSasaran)
             
         case .masa:
@@ -98,22 +149,58 @@ class SkrinPermainan: UIViewController {
             bekasAtas.addSubview(labelInfoAras)
             
             labelMasa.text = "⏱ 60s"
-            labelMasa.font = Fon.tebal(saiz: 22)
-            labelMasa.textColor = Warna.teksEmas
+            labelMasa.font = Fon.tebal(saiz: 26)
+            labelMasa.textColor = Warna.teksNeon
             labelMasa.textAlignment = .center
+            
+            // Add neon glow effect to timer
+            labelMasa.layer.shadowColor = Warna.neonBiruGlow.cgColor
+            labelMasa.layer.shadowOpacity = 1.0
+            labelMasa.layer.shadowRadius = 10
+            labelMasa.layer.shadowOffset = CGSize(width: 0, height: 0)
+            
             bekasAtas.addSubview(labelMasa)
         }
         
         labelSkorSemasa.text = "Score: 0"
-        labelSkorSemasa.font = Fon.tebal(saiz: 28)
-        labelSkorSemasa.textColor = Warna.teksEmas
+        labelSkorSemasa.font = Fon.tebal(saiz: 32)
+        labelSkorSemasa.textColor = Warna.teksNeon
         labelSkorSemasa.textAlignment = .center
+        
+        // Add neon glow effect to score
+        labelSkorSemasa.layer.shadowColor = Warna.neonEmasGlow.cgColor
+        labelSkorSemasa.layer.shadowOpacity = 1.0
+        labelSkorSemasa.layer.shadowRadius = 10
+        labelSkorSemasa.layer.shadowOffset = CGSize(width: 0, height: 0)
+        
         bekasAtas.addSubview(labelSkorSemasa)
         
-        // Setup bekas grid
-        bekasGrid.backgroundColor = Warna.latarKedua
-        bekasGrid.tetapkanSudutBulat(15)
-        bekasGrid.tambahBayang(warna: .black, opacity: 0.3, radius: 8)
+        // Setup bekas grid with glassmorphism effect
+        bekasGrid.backgroundColor = Warna.kacaLatar
+        bekasGrid.layer.cornerRadius = 20
+        bekasGrid.layer.masksToBounds = false
+        
+        // Add glass border
+        bekasGrid.layer.borderWidth = 2
+        bekasGrid.layer.borderColor = Warna.kacaSempadan.cgColor
+        
+        // Enhanced shadow with neon glow
+        bekasGrid.layer.shadowColor = Warna.neonBiruGlow.cgColor
+        bekasGrid.layer.shadowOpacity = 0.7
+        bekasGrid.layer.shadowRadius = 25
+        bekasGrid.layer.shadowOffset = CGSize(width: 0, height: 10)
+        
+        // Add subtle gradient overlay
+        let gridGradientOverlay = CAGradientLayer()
+        gridGradientOverlay.colors = [
+            Warna.kacaLatar.cgColor,
+            Warna.kacaLatarGelap.cgColor
+        ]
+        gridGradientOverlay.cornerRadius = 20
+        gridGradientOverlay.opacity = 0.4
+        gridGradientOverlay.name = "gridGradientOverlay"
+        bekasGrid.layer.insertSublayer(gridGradientOverlay, at: 0)
+        
         view.addSubview(bekasGrid)
         
         // Setup butang
@@ -377,7 +464,17 @@ class SkrinPermainan: UIViewController {
     
     private func kemaKiniPaparanSkor() {
         labelSkorSemasa.text = "Score: \(pengurusPermainan.skorSemasa)"
-        labelSkorSemasa.animasiSkala(dari: 1.0, ke: 1.2, tempoh: 0.3)
+        
+        // Enhanced animation with pulse and glow
+        UIView.animate(withDuration: 0.2, animations: {
+            self.labelSkorSemasa.transform = CGAffineTransform(scaleX: 1.3, y: 1.3)
+            self.labelSkorSemasa.layer.shadowRadius = 15
+        }) { _ in
+            UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.6, initialSpringVelocity: 0.8, options: [], animations: {
+                self.labelSkorSemasa.transform = .identity
+                self.labelSkorSemasa.layer.shadowRadius = 10
+            })
+        }
     }
     
     private func periksaSasaran() {
@@ -456,7 +553,7 @@ class SkrinPermainan: UIViewController {
         // Reset paparan
         labelSkorSemasa.text = "Score: 0"
         labelMasa.text = "⏱ 60s"
-        labelMasa.textColor = Warna.teksEmas
+        labelMasa.textColor = Warna.teksNeon
         
         // Mulakan permainan baru
         mulakanKiraMundurPermulaan()
